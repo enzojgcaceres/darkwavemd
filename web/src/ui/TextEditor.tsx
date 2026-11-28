@@ -20,6 +20,10 @@ export function TextEditor() {
 
   return (
     <section className="editor">
+      <p className="legend">
+        <code>X</code> acento · <code>x</code> normal · <code>o</code> ghost · <code>.</code> silencio ·{' '}
+        <code>|</code> separa compases
+      </p>
       <textarea
         ref={ref}
         value={text}
