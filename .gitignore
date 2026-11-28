@@ -1,0 +1,15 @@
+# Secretos: nunca al repo
+.env
+.env.*
+!.env.example
+
+# Dependencias y builds
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Sistema y editores
+.DS_Store
+.vscode/
+.idea/
+*.log

@@ -1,0 +1,17 @@
+{
+  "name": "darkwave-dm",
+  "private": true,
+  "workspaces": [
+    "web",
+    "server"
+  ],
+  "engines": {
+    "node": ">=22.9"
+  },
+  "scripts": {
+    "dev:web": "npm run dev -w web",
+    "dev:server": "npm run dev -w server",
+    "test": "npm run test -w web",
+    "typecheck": "npm run typecheck -w web && npm run typecheck -w server"
+  }
+}
