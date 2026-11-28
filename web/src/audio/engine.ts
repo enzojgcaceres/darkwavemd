@@ -14,6 +14,8 @@ class Engine {
   private kit: VoiceKit | null = null;
   private repeatId: number | null = null;
   private nextStep = 0;
+  /** Falso desde stop(): descarta pasos que Tone ya había agendado en la ventana de lookahead. */
+  private running = false;
   private listeners = new Set<StepListener>();
 
   setPattern(pattern: Pattern) {
@@ -43,10 +45,12 @@ class Engine {
 
     this.nextStep = 0;
     transport.position = 0;
+    this.running = true;
     transport.start('+0.05');
   }
 
   stop() {
+    this.running = false;
     const transport = Tone.getTransport();
     transport.stop();
     transport.position = 0;
@@ -75,7 +79,7 @@ class Engine {
 
   private tick = (time: number) => {
     const pattern = this.pattern;
-    if (!pattern || !this.kit) return;
+    if (!pattern || !this.kit || !this.running) return;
 
     const length = Math.max(STEPS_PER_BAR, ...pattern.tracks.map((t) => t.steps.length));
     const step = this.nextStep % length;
@@ -89,7 +93,9 @@ class Engine {
     }
 
     // Draw ejecuta el aviso a la UI en el momento en que el paso realmente suena.
-    Tone.getDraw().schedule(() => this.emit(step), time);
+    Tone.getDraw().schedule(() => {
+      if (this.running) this.emit(step);
+    }, time);
   };
 
   private emit(step: number | null) {

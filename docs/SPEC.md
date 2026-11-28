@@ -331,10 +331,12 @@ Cinco fases, cada una cierra con algo que se puede escuchar o usar. Dueño de to
 
 Criterio de cierre: escribir un patrón en texto y escucharlo en loop, con la grilla sincronizada.
 
-- [ ] Crear el monorepo con /web (Vite + React + TS) y /server (Express)
-- [ ] Implementar el modelo de datos y el parser/serializador de notación con tests
-- [ ] Implementar transporte y voces 808 en Tone.js
-- [ ] Construir la grilla y el editor de texto sincronizados
+Cerrada el 2026-11-28.
+
+- [x] Crear el monorepo con /web (Vite + React + TS) y /server (Express)
+- [x] Implementar el modelo de datos y el parser/serializador de notación con tests
+- [x] Implementar transporte y voces 808 en Tone.js
+- [x] Construir la grilla y el editor de texto sincronizados
 
 ### Fase 2 — Sonido de época
 
@@ -381,3 +383,6 @@ Aprobadas por Enzo el 2026-11-28, antes de la Fase 1.
 6. Cabecera opcional; por defecto `BPM 120 SWING 0 MACHINE 808`.
 7. Swing: «pasos pares» contando desde 1 = semicorcheas a contratiempo (`Tone.Transport.swing` con `swingSubdivision = "16n"`). Entra en Fase 1.
 8. La grilla muestra las 13 pistas; el serializador omite las pistas vacías.
+9. Grilla: clic prende (`x`) o apaga un paso; shift+clic rota la intensidad `x` → `X` → `o` → `x` (sobre vacío pone `X`).
+10. Con errores en el texto, grilla y controles de BPM, swing y máquina se bloquean (no regeneran el texto ni pisan lo escrito); sigue sonando el último patrón válido.
+11. BPM y swing solo aceptan enteros. Las líneas de cabecera pueden ir en cualquier lugar; una clave repetida es error. Una línea con `:` es pista; sin `:`, cabecera.
