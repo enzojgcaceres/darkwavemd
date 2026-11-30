@@ -2,17 +2,25 @@ import { create } from 'zustand';
 import { patternFromNotation } from '../pattern/defaults';
 import { parseNotation } from '../pattern/parse';
 import { serializeNotation } from '../pattern/serialize';
+import { machinesFor } from '../pattern/voice';
 import {
   BPM_MAX,
   BPM_MIN,
+  DECAY_MAX,
+  DECAY_MIN,
   STEPS_PER_BAR,
   SWING_MAX,
   SWING_MIN,
+  TUNE_MAX,
+  TUNE_MIN,
   type Machine,
   type ParseError,
   type Pattern,
   type Step,
+  type Track,
   type TrackId,
+  type VoiceMachine,
+  type VoiceParams,
 } from '../pattern/types';
 
 /**
@@ -36,6 +44,9 @@ export type StudioState = {
   setBpm(bpm: number): void;
   setSwing(swing: number): void;
   setMachine(machine: Machine): void;
+  /** `null` vuelve a la máquina global. Simmons fuera de los toms se ignora. */
+  setTrackMachine(id: TrackId, machine: VoiceMachine | null): void;
+  setVoiceParam(id: TrackId, param: keyof VoiceParams, value: number): void;
   setPlaying(playing: boolean): void;
   setCurrentStep(step: number | null): void;
 };
@@ -73,6 +84,10 @@ export function createStudioStore(initialText = INITIAL_TEXT) {
         ),
       }));
 
+    /** Cambios de sonido por pista: no están en el texto, así que no lo regeneran ni se bloquean. */
+    const editTrack = (id: TrackId, fn: (t: Track) => Track) =>
+      set((s) => ({ pattern: { ...s.pattern, tracks: s.pattern.tracks.map((t) => (t.id === id ? fn(t) : t)) } }));
+
     return {
       pattern: patternFromNotation(initial.notation),
       text: initialText,
@@ -99,6 +114,17 @@ export function createStudioStore(initialText = INITIAL_TEXT) {
         if (Number.isInteger(swing) && swing >= SWING_MIN && swing <= SWING_MAX) edit((p) => ({ ...p, swing }));
       },
       setMachine: (machine) => edit((p) => ({ ...p, machine })),
+
+      setTrackMachine: (id, machine) => {
+        if (machine !== null && !machinesFor(id).includes(machine)) return;
+        editTrack(id, ({ machine: _old, ...rest }) => (machine === null ? rest : { ...rest, machine }));
+      },
+      setVoiceParam: (id, param, value) => {
+        const [min, max] = param === 'tune' ? [TUNE_MIN, TUNE_MAX] : [DECAY_MIN, DECAY_MAX];
+        if (!Number.isFinite(value)) return;
+        const clamped = Math.min(max, Math.max(min, value));
+        editTrack(id, (t) => ({ ...t, voice: { ...t.voice, [param]: clamped } }));
+      },
 
       setPlaying: (playing) => set({ playing }),
       setCurrentStep: (currentStep) => set({ currentStep }),

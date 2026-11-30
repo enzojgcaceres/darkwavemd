@@ -224,6 +224,42 @@ kbd {
   padding: 0 4px;
 }
 
+/* Mixer */
+.mixer summary {
+  cursor: pointer;
+  margin-bottom: 8px;
+}
+.mixer table {
+  border-collapse: collapse;
+}
+.mixer th {
+  text-align: left;
+  color: var(--dim);
+  font-weight: normal;
+  padding: 2px 14px 4px 0;
+}
+.mixer td {
+  padding: 2px 14px 2px 0;
+  white-space: nowrap;
+}
+.mixer select {
+  background: var(--panel);
+  border: 1px solid var(--dim);
+  padding: 2px 4px;
+}
+.mixer input[type='range'] {
+  width: 110px;
+  vertical-align: middle;
+}
+.mixer .value {
+  display: inline-block;
+  width: 6ch;
+  margin-left: 6px;
+}
+.mixer .fallback {
+  color: var(--dim);
+}
+
 /* Editor */
 .editor textarea {
   width: 100%;

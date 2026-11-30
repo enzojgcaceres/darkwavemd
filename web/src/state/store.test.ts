@@ -93,3 +93,45 @@ describe('store · grilla y transporte → texto', () => {
     expect(store.getState().pattern.tracks.find((t) => t.id === 'BD')!.gain).toBe(0.3);
   });
 });
+
+describe('store · sonido por pista', () => {
+  const track = (store: ReturnType<typeof createStudioStore>, id: string) =>
+    store.getState().pattern.tracks.find((t) => t.id === id)!;
+
+  it('la máquina por pista no cambia el texto y sobrevive a editar el texto', () => {
+    const store = createStudioStore(START);
+    store.getState().setTrackMachine('LT', 'simmons');
+    expect(store.getState().text).toBe(START);
+    store.getState().setText(START + '\nLT: X.x.X.x.X.x.X.x.');
+    expect(track(store, 'LT').machine).toBe('simmons');
+  });
+
+  it('Simmons fuera de los toms se ignora; null vuelve a la global', () => {
+    const store = createStudioStore(START);
+    store.getState().setTrackMachine('BD', 'simmons');
+    expect(track(store, 'BD').machine).toBeUndefined();
+    store.getState().setTrackMachine('BD', '606');
+    expect(track(store, 'BD').machine).toBe('606');
+    store.getState().setTrackMachine('BD', null);
+    expect('machine' in track(store, 'BD')).toBe(false);
+  });
+
+  it('tune y decay se limitan a su rango', () => {
+    const store = createStudioStore(START);
+    const { setVoiceParam } = store.getState();
+    setVoiceParam('SD', 'tune', 30);
+    setVoiceParam('SD', 'decay', 0.01);
+    expect(track(store, 'SD').voice).toEqual({ tune: 12, decay: 0.25 });
+    setVoiceParam('SD', 'tune', -3);
+    expect(track(store, 'SD').voice.tune).toBe(-3);
+  });
+
+  it('se puede ajustar el sonido aunque el texto tenga errores', () => {
+    const store = createStudioStore(START);
+    store.getState().setText('BD: x..');
+    store.getState().setVoiceParam('BD', 'decay', 1.5);
+    store.getState().setTrackMachine('BD', '606');
+    expect(track(store, 'BD')).toMatchObject({ machine: '606', voice: { decay: 1.5 } });
+    expect(store.getState().text).toBe('BD: x..');
+  });
+});

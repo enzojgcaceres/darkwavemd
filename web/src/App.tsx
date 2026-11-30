@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { bindEngineToStore } from './audio/bindEngine';
 import { Grid } from './ui/Grid';
 import { HelpPanel } from './ui/HelpPanel';
+import { Mixer } from './ui/Mixer';
 import { TextEditor } from './ui/TextEditor';
 import { TransportBar } from './ui/TransportBar';
 import { useTransportKeys } from './ui/useTransportKeys';
@@ -19,6 +20,7 @@ export function App() {
       <HelpPanel />
       <Grid />
       <TextEditor />
+      <Mixer />
     </main>
   );
 }

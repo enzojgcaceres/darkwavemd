@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { togglePlay } from '../audio/bindEngine';
 import { BPM_MAX, BPM_MIN, MACHINES, STEPS_PER_BAR, SWING_MAX, SWING_MIN, type Machine } from '../pattern/types';
+import { VOICE_COVERAGE } from '../pattern/voice';
 import { barsOf, useStudio } from '../state/store';
 
 export function TransportBar() {
@@ -63,7 +64,7 @@ export function TransportBar() {
             </option>
           ))}
         </select>
-        {machine !== '808' && <span className="hint">suena 808 en Fase 1</span>}
+        {VOICE_COVERAGE[machine].length === 0 && <span className="hint">sin voces propias todavía: suena 808</span>}
       </label>
 
       <span className="position">{bar === null ? '— / —' : `compás ${bar} / ${bars}`}</span>

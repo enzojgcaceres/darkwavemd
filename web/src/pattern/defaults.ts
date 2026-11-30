@@ -1,10 +1,10 @@
-import { STEPS_PER_BAR, TRACK_IDS, type Notation, type Pattern, type Step, type Track, type TrackId } from './types';
+import { DEFAULT_VOICE, STEPS_PER_BAR, TRACK_IDS, type Notation, type Pattern, type Step, type Track, type TrackId } from './types';
 
 export function createTrack(id: TrackId, steps: Step[] = Array(STEPS_PER_BAR).fill(0)): Track {
   return {
     id,
     steps,
-    voice: {},
+    voice: { ...DEFAULT_VOICE },
     fx: { gatedVerb: 0, chorus: 0, crush: 0, drive: 0 },
     gain: 1,
     pan: 0,

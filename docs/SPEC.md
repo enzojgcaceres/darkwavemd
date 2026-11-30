@@ -386,3 +386,12 @@ Aprobadas por Enzo el 2026-11-28, antes de la Fase 1.
 9. Grilla: clic prende (`x`) o apaga un paso; shift+clic rota la intensidad `x` → `X` → `o` → `x` (sobre vacío pone `X`).
 10. Con errores en el texto, grilla y controles de BPM, swing y máquina se bloquean (no regeneran el texto ni pisan lo escrito); sigue sonando el último patrón válido.
 11. BPM y swing solo aceptan enteros. Las líneas de cabecera pueden ir en cualquier lugar; una clave repetida es error. Una línea con `:` es pista; sin `:`, cabecera.
+
+Aprobadas por Enzo el 2026-11-28, al planificar la Fase 2.
+
+12. Máquina por pista: campo opcional `Track.machine` que pisa la global. Se elige en el mixer, se guarda en el JSON y no se escribe en el texto. Simmons solo en LT, MT y HT.
+13. `VoiceParams = { tune, decay }`, relativos a la máquina: tune ±12 semitonos, decay ×0,25 a ×2.
+14. Lo que una máquina no define suena con la 808 (606: sin CL, RS, CY, RD, CB, PR; Simmons: solo toms). El mixer muestra qué máquina suena en cada pista.
+15. Reverb gateada y chorus como buses con envío por pista; saturación y bitcrush como inserts creados solo cuando su valor es mayor que 0. Bitcrush propio (AudioWorklet) que reduce bits y frecuencia de muestreo.
+16. Presets en JSON con el texto en notación más los ajustes por pista. Mute y solo junto a cada fila de la grilla; el resto del mixer en una tabla plegable.
+17. Samples propios fuera de la Fase 2; se evalúa al terminar Linn y DMX.
