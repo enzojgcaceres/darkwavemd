@@ -8,6 +8,11 @@ import {
   BPM_MIN,
   DECAY_MAX,
   DECAY_MIN,
+  GAIN_MAX,
+  GATE_HOLD_MAX,
+  GATE_HOLD_MIN,
+  PAN_MAX,
+  PAN_MIN,
   STEPS_PER_BAR,
   SWING_MAX,
   SWING_MIN,
@@ -18,6 +23,7 @@ import {
   type Pattern,
   type Step,
   type Track,
+  type TrackFx,
   type TrackId,
   type VoiceMachine,
   type VoiceParams,
@@ -47,6 +53,11 @@ export type StudioState = {
   /** `null` vuelve a la máquina global. Simmons fuera de los toms se ignora. */
   setTrackMachine(id: TrackId, machine: VoiceMachine | null): void;
   setVoiceParam(id: TrackId, param: keyof VoiceParams, value: number): void;
+  setTrackLevel(id: TrackId, param: 'gain' | 'pan', value: number): void;
+  setTrackFx(id: TrackId, fx: keyof TrackFx, value: number): void;
+  toggleMute(id: TrackId): void;
+  toggleSolo(id: TrackId): void;
+  setGateHold(ms: number): void;
   setPlaying(playing: boolean): void;
   setCurrentStep(step: number | null): void;
 };
@@ -125,11 +136,30 @@ export function createStudioStore(initialText = INITIAL_TEXT) {
         const clamped = Math.min(max, Math.max(min, value));
         editTrack(id, (t) => ({ ...t, voice: { ...t.voice, [param]: clamped } }));
       },
+      setTrackLevel: (id, param, value) => {
+        if (!Number.isFinite(value)) return;
+        const [min, max] = param === 'gain' ? [0, GAIN_MAX] : [PAN_MIN, PAN_MAX];
+        editTrack(id, (t) => ({ ...t, [param]: clamp(value, min, max) }));
+      },
+      setTrackFx: (id, fx, value) => {
+        if (!Number.isFinite(value)) return;
+        editTrack(id, (t) => ({ ...t, fx: { ...t.fx, [fx]: clamp(value, 0, 1) } }));
+      },
+      toggleMute: (id) => editTrack(id, (t) => ({ ...t, mute: !t.mute })),
+      toggleSolo: (id) => editTrack(id, (t) => ({ ...t, solo: !t.solo })),
+      setGateHold: (ms) => {
+        if (!Number.isFinite(ms)) return;
+        set((s) => ({ pattern: { ...s.pattern, gateHold: Math.round(clamp(ms, GATE_HOLD_MIN, GATE_HOLD_MAX)) } }));
+      },
 
       setPlaying: (playing) => set({ playing }),
       setCurrentStep: (currentStep) => set({ currentStep }),
     };
   });
+}
+
+function clamp(value: number, min: number, max: number) {
+  return Math.min(max, Math.max(min, value));
 }
 
 export const useStudio = createStudioStore();

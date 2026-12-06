@@ -108,6 +108,29 @@ textarea {
   width: 3ch;
   flex: none;
 }
+.ms {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  padding: 0;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--dim);
+  cursor: pointer;
+  font-size: 12px;
+}
+.ms.on {
+  background: #c9a227;
+  color: var(--bg);
+  border-color: #c9a227;
+}
+.ms.solo.on {
+  background: var(--fg);
+  border-color: var(--fg);
+}
+.grid-row.muted .cells {
+  opacity: 0.35;
+}
 .cells {
   display: flex;
   gap: 2px;
@@ -247,14 +270,36 @@ kbd {
   border: 1px solid var(--dim);
   padding: 2px 4px;
 }
+.mixer-global {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.mixer-global .slider input {
+  width: 150px;
+}
+.mixer-global .value {
+  width: auto;
+  white-space: nowrap;
+}
+.mixer-scroll {
+  overflow-x: auto;
+}
 .mixer input[type='range'] {
-  width: 110px;
+  width: 76px;
   vertical-align: middle;
 }
 .mixer .value {
   display: inline-block;
-  width: 6ch;
-  margin-left: 6px;
+  width: 5ch;
+  margin-left: 4px;
+}
+.mixer tr.muted td {
+  opacity: 0.45;
+}
+.dim {
+  color: var(--dim);
 }
 .mixer .fallback {
   color: var(--dim);

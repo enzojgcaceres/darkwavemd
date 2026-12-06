@@ -32,7 +32,19 @@ export const DECAY_MIN = 0.25;
 export const DECAY_MAX = 2;
 export const DEFAULT_VOICE: VoiceParams = { tune: 0, decay: 1 };
 
+/** Cantidad de cada efecto, 0–1. gatedVerb y chorus son envíos a buses; crush y drive, inserts. */
 export type TrackFx = { gatedVerb: number; chorus: number; crush: number; drive: number };
+export const FX_KEYS = ['gatedVerb', 'chorus', 'crush', 'drive'] as const satisfies readonly (keyof TrackFx)[];
+
+/** Ganancia lineal de la pista (1 = 0 dB) y pan (−1 izquierda, 1 derecha). */
+export const GAIN_MAX = 1.5;
+export const PAN_MIN = -1;
+export const PAN_MAX = 1;
+
+/** Hold del gate de la reverb gateada, en ms (docs/SPEC.md: 150 a 300). */
+export const GATE_HOLD_MIN = 150;
+export const GATE_HOLD_MAX = 300;
+export const DEFAULT_GATE_HOLD = 250;
 
 export type Track = {
   id: TrackId;
@@ -54,6 +66,8 @@ export type Pattern = {
   swing: number;
   machine: Machine;
   tracks: Track[];
+  /** Hold del gate de la reverb gateada en ms; sin valor, DEFAULT_GATE_HOLD. No se escribe en el texto. */
+  gateHold?: number;
 };
 
 export type Section = {

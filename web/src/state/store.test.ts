@@ -135,3 +135,39 @@ describe('store · sonido por pista', () => {
     expect(store.getState().text).toBe('BD: x..');
   });
 });
+
+describe('store · mixer y efectos', () => {
+  const track = (store: ReturnType<typeof createStudioStore>, id: string) =>
+    store.getState().pattern.tracks.find((t) => t.id === id)!;
+
+  it('ganancia, pan y efectos se limitan a su rango y no tocan el texto', () => {
+    const store = createStudioStore(START);
+    const { setTrackLevel, setTrackFx } = store.getState();
+    setTrackLevel('SD', 'gain', 9);
+    setTrackLevel('SD', 'pan', -4);
+    setTrackFx('SD', 'gatedVerb', 0.7);
+    setTrackFx('SD', 'drive', 3);
+    setTrackFx('SD', 'crush', -1);
+    expect(track(store, 'SD')).toMatchObject({ gain: 1.5, pan: -1, fx: { gatedVerb: 0.7, drive: 1, crush: 0 } });
+    expect(store.getState().text).toBe(START);
+  });
+
+  it('mute y solo alternan', () => {
+    const store = createStudioStore(START);
+    store.getState().toggleMute('BD');
+    store.getState().toggleSolo('SD');
+    expect(track(store, 'BD').mute).toBe(true);
+    expect(track(store, 'SD').solo).toBe(true);
+    store.getState().toggleMute('BD');
+    expect(track(store, 'BD').mute).toBe(false);
+  });
+
+  it('el hold del gate queda entre 150 y 300 ms y sobrevive a editar el texto', () => {
+    const store = createStudioStore(START);
+    store.getState().setGateHold(500);
+    expect(store.getState().pattern.gateHold).toBe(300);
+    store.getState().setGateHold(180);
+    store.getState().setText(START + '\nSD: ....X.......X...');
+    expect(store.getState().pattern.gateHold).toBe(180);
+  });
+});

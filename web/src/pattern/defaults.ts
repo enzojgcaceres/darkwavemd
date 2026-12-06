@@ -27,6 +27,7 @@ export function patternFromNotation(notation: Notation, previous?: Pattern): Pat
     bpm: notation.bpm,
     swing: notation.swing,
     machine: notation.machine,
+    ...(previous?.gateHold !== undefined ? { gateHold: previous.gateHold } : {}),
     tracks: TRACK_IDS.map((id) => {
       const steps = notation.tracks.find((t) => t.id === id)?.steps ?? silent();
       const prev = previous?.tracks.find((t) => t.id === id);

@@ -10,12 +10,29 @@ export function Grid() {
   const tracks = useStudio((s) => s.pattern.tracks);
   const current = useStudio((s) => s.currentStep);
   const locked = useStudio((s) => s.errors.length > 0);
+  const { toggleMute, toggleSolo } = useStudio.getState();
 
   return (
     <section className={`grid${locked ? ' locked' : ''}`} aria-label="Grilla de pasos">
       {locked && <p className="locked-note">Corregí el texto para volver a editar la grilla.</p>}
       {tracks.map((track) => (
-        <div className="grid-row" key={track.id}>
+        <div className={`grid-row${track.mute ? ' muted' : ''}`} key={track.id}>
+          <button
+            className={`ms${track.mute ? ' on' : ''}`}
+            onClick={() => toggleMute(track.id)}
+            aria-pressed={track.mute}
+            title={`Mute ${track.id}`}
+          >
+            M
+          </button>
+          <button
+            className={`ms solo${track.solo ? ' on' : ''}`}
+            onClick={() => toggleSolo(track.id)}
+            aria-pressed={track.solo}
+            title={`Solo ${track.id}`}
+          >
+            S
+          </button>
           <span className="track-label">{track.id}</span>
           <div className="cells">
             {track.steps.map((velocity, i) => (
